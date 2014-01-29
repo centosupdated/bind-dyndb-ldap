@@ -6,7 +6,7 @@
 
 Name:           bind-dyndb-ldap
 Version:        3.5
-Release:        2%{?dist}
+Release:        4%{?dist}
 Summary:        LDAP back-end plug-in for BIND
 
 Group:          System Environment/Libraries
@@ -58,6 +58,12 @@ rm -rf %{buildroot}
 
 
 %changelog
+* Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.5-4
+- Mass rebuild 2014-01-24
+
+* Fri Dec 27 2013 Daniel Mach <dmach@redhat.com> - 3.5-3
+- Mass rebuild 2013-12-27
+
 * Tue Sep 24 2013 Tomas Hozza <thozza@redhat.com> 3.5-2
 - rebuild against new bind (Related: #1010200) (#1011118)
 
