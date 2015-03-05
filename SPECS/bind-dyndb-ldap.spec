@@ -1,26 +1,24 @@
-#%define PATCHVER P4
-#%define PREVER 20121009git6a86b1
-#%define VERSION %{version}-%{PATCHVER}
-#%define VERSION %{version}-%{PREVER}
 %define VERSION %{version}
 
 Name:           bind-dyndb-ldap
-Version:        3.5
-Release:        4%{?dist}
+Version:        6.0
+Release:        2%{?dist}
 Summary:        LDAP back-end plug-in for BIND
 
 Group:          System Environment/Libraries
 License:        GPLv2+
 URL:            https://fedorahosted.org/bind-dyndb-ldap
 Source0:        https://fedorahosted.org/released/%{name}/%{name}-%{VERSION}.tar.bz2
+Patch0:		bz1168131-Fix-crash-caused-by-interaction-between-forward-and.patch
+Patch1:		bz1161635-Send-DNS-NOTIFY-message-after-any-modification-to-th.patch
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
-BuildRequires:  bind-devel >= 32:9.6.1-0.3.b1
+BuildRequires:  bind-devel >= 32:9.9.0-1, bind-lite-devel >= 32:9.9.0-1
 BuildRequires:  krb5-devel
 BuildRequires:  openldap-devel
 BuildRequires:  automake, autoconf, libtool
 
-Requires:       bind >= 32:9.6.1-0.3.b1
+Requires:       bind >= 32:9.9.0-1
 
 %description
 This package provides an LDAP back-end plug-in for BIND. It features
@@ -30,6 +28,8 @@ off of your LDAP server.
 
 %prep
 %setup -q -n %{name}-%{VERSION}
+%patch0 -p1 -b .bz1168131
+%patch1 -p1 -b .bz1161635
 
 %build
 export CFLAGS="`isc-config.sh --cflags dns` $RPM_OPT_FLAGS"
@@ -41,10 +41,30 @@ make %{?_smp_mflags}
 %install
 rm -rf %{buildroot}
 make install DESTDIR=%{buildroot}
+mkdir -m 770 -p %{buildroot}/%{_localstatedir}/named/dyndb-ldap
 
 # Remove unwanted files
 rm %{buildroot}%{_libdir}/bind/ldap.la
 rm -r %{buildroot}%{_datadir}/doc/%{name}
+
+
+# SELinux boolean named_write_master_zones has to be enabled
+# otherwise the plugin will not be able to write to /var/named.
+# This scriptlet enables the boolean after installation or upgrade.
+# SELinux is sensitive area so I want to inform user about the change.
+%post
+if [ -x "/usr/sbin/setsebool" ] ; then
+        echo "Enabling SELinux boolean named_write_master_zones"
+        /usr/sbin/setsebool -P named_write_master_zones=1 || :
+fi
+
+
+# This scriptlet disables the boolean after uninstallation.
+%postun
+if [ "0$1" -eq "0" ] && [ -x "/usr/sbin/setsebool" ] ; then
+        echo "Disabling SELinux boolean named_write_master_zones"
+        /usr/sbin/setsebool -P named_write_master_zones=0 || :
+fi
 
 
 %clean
@@ -54,10 +74,28 @@ rm -rf %{buildroot}
 %files
 %defattr(-,root,root,-)
 %doc NEWS README COPYING doc/{example.ldif,schema}
+%dir %attr(770, root, named) %{_localstatedir}/named/dyndb-ldap
 %{_libdir}/bind/ldap.so
 
 
 %changelog
+* Tue Dec 02 2014 Petr Spacek <pspacek redhat com> - 6.0-2
+- fix bug 1161635: send DNS NOTIFY message after any modification to the zone
+- fix bug 1168131: crash caused by interaction between forward and master zones
+
+* Tue Sep 23 2014 Petr Spacek <pspacek redhat com> - 6.0-1
+- update to 6.0
+- resolves bugs 1138317, 1144599, 1142176
+
+* Fri Sep 12 2014 Petr Spacek <pspacek redhat com> - 5.3-1
+- update to 5.3
+- fixes several random crashes
+
+* Mon Sep 08 2014 Petr Spacek <pspacek redhat com> - 5.2-1
+- update to 5.2
+- adds DNSSEC support and supports root zone in LDAP
+- idnsZoneActive attribute is not supported anymore
+
 * Fri Jan 24 2014 Daniel Mach <dmach@redhat.com> - 3.5-4
 - Mass rebuild 2014-01-24
 
