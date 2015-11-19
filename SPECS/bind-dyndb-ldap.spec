@@ -1,21 +1,22 @@
 %define VERSION %{version}
 
 Name:           bind-dyndb-ldap
-Version:        6.0
-Release:        2%{?dist}
+Version:        8.0
+Release:        1%{?dist}
 Summary:        LDAP back-end plug-in for BIND
 
 Group:          System Environment/Libraries
 License:        GPLv2+
 URL:            https://fedorahosted.org/bind-dyndb-ldap
 Source0:        https://fedorahosted.org/released/%{name}/%{name}-%{VERSION}.tar.bz2
-Patch0:		bz1168131-Fix-crash-caused-by-interaction-between-forward-and.patch
-Patch1:		bz1161635-Send-DNS-NOTIFY-message-after-any-modification-to-th.patch
+Patch0:         gcc-node_generation-uninit-warn.patch
+
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
 BuildRequires:  bind-devel >= 32:9.9.0-1, bind-lite-devel >= 32:9.9.0-1
 BuildRequires:  krb5-devel
 BuildRequires:  openldap-devel
+BuildRequires:  libuuid-devel
 BuildRequires:  automake, autoconf, libtool
 
 Requires:       bind >= 32:9.9.0-1
@@ -28,8 +29,7 @@ off of your LDAP server.
 
 %prep
 %setup -q -n %{name}-%{VERSION}
-%patch0 -p1 -b .bz1168131
-%patch1 -p1 -b .bz1161635
+%patch0 -p1 -b .gcc-node_generation-uninit-warn
 
 %build
 export CFLAGS="`isc-config.sh --cflags dns` $RPM_OPT_FLAGS"
@@ -73,12 +73,26 @@ rm -rf %{buildroot}
 
 %files
 %defattr(-,root,root,-)
-%doc NEWS README COPYING doc/{example.ldif,schema}
+%doc NEWS README COPYING doc/{example,schema}.ldif
 %dir %attr(770, root, named) %{_localstatedir}/named/dyndb-ldap
 %{_libdir}/bind/ldap.so
 
 
 %changelog
+* Tue Jun 23 2015 Petr Spacek <pspacek redhat com> - 8.0-1
+- update to latest upstream version
+- resolves: #1204110 Rebase bind-dyndb-ldap to latest upstream version
+
+* Mon Jun 08 2015 Petr Spacek <pspacek redhat com> - 7.99-1
+- preliminary update to latests snapshot of upstream Git: 158e95e (#1204110)
+- resolves: #829395  DNSSEC support
+- resolves: #1139776 LDAP MODRDN (rename) is not supported
+- resolves: #1139778 Records deleted when connection to LDAP is down are not refreshed properly
+- resolves: #1184065 PTR record synchronization for A/AAAA record tuple can fail mysteriously
+- resolves: #1207539 Add support for TLSA resource records (DANE)
+- resolves: #1207540 Plugin will crash if idnsForwardZone object is in the wrong place
+- resolves: #1207541 Generic support for unknown DNS RR types (RFC 3597)
+
 * Tue Dec 02 2014 Petr Spacek <pspacek redhat com> - 6.0-2
 - fix bug 1161635: send DNS NOTIFY message after any modification to the zone
 - fix bug 1168131: crash caused by interaction between forward and master zones
