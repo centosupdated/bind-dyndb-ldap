@@ -1,15 +1,18 @@
 %define VERSION %{version}
 
 Name:           bind-dyndb-ldap
-Version:        8.0
-Release:        1%{?dist}
+Version:        10.0
+Release:        5%{?dist}
 Summary:        LDAP back-end plug-in for BIND
 
 Group:          System Environment/Libraries
 License:        GPLv2+
 URL:            https://fedorahosted.org/bind-dyndb-ldap
 Source0:        https://fedorahosted.org/released/%{name}/%{name}-%{VERSION}.tar.bz2
-Patch0:         gcc-node_generation-uninit-warn.patch
+Source1:        https://fedorahosted.org/released/%{name}/%{name}-%{VERSION}.tar.bz2.asc
+Patch0:         bind-dyndb-ldap-pspacek-0432-2-Prevent-crash-while-reloading-previously-invalid-but.patch
+Patch1:         bind-dyndb-ldap-pspacek-0433-Remove-preserve_forwarding-parameter-from-ldap_delet.patch
+Patch2:         bind-dyndb-ldap-pspacek-0434-Fix-zone-removal-to-respect-forward-configuration-in.patch
 
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -20,6 +23,8 @@ BuildRequires:  libuuid-devel
 BuildRequires:  automake, autoconf, libtool
 
 Requires:       bind >= 32:9.9.0-1
+# https://bugzilla.redhat.com/show_bug.cgi?id=1376851
+Requires(post,postun): selinux-policy
 
 %description
 This package provides an LDAP back-end plug-in for BIND. It features
@@ -29,12 +34,13 @@ off of your LDAP server.
 
 %prep
 %setup -q -n %{name}-%{VERSION}
-%patch0 -p1 -b .gcc-node_generation-uninit-warn
+%patch0 -p1
+%patch1 -p1
+%patch2 -p1
 
 %build
-export CFLAGS="`isc-config.sh --cflags dns` $RPM_OPT_FLAGS"
 autoreconf -fiv
-%configure
+%configure --disable-werror
 make %{?_smp_mflags}
 
 
@@ -79,6 +85,28 @@ rm -rf %{buildroot}
 
 
 %changelog
+* Wed Sep 21 2016 Petr Spacek <pspacek@redhat.com> - 10.0-5
+- resolves: #1376851 Unable to set named_write_master_zones boolean on upgrade
+
+* Tue Aug 16 2016 Petr Spacek <pspacek@redhat.com> - 10.0-4
+- resolves: #1366565 Deletion of DNS root zone breaks global forwarding
+
+* Thu Jul 28 2016 Petr Spacek <pspacek@redhat.com> - 10.0-3
+- rebuild against redhat-rpm-config-9.1.0-71.el7 to fix /usr/share/doc naming
+- related: #1057327
+
+* Wed Jul 27 2016 Petr Spacek <pspacek@redhat.com> - 10.0-2
+- resolves: #1359220 prevent crash while reloading previously invalid
+  but now valid DNS zone
+
+* Tue Jun 21 2016 Petr Spacek <pspacek@redhat.com> - 10.0-1
+- update to latest upstream version
+- resolves: #1292145 Rebase bind-dyndb-ldap to latest upstream version
+
+* Thu May 12 2016 Petr Spacek <pspacek@redhat.com> - 9.0-1
+- update to latest upstream version
+- related: #1292145 Rebase bind-dyndb-ldap to latest upstream version
+
 * Tue Jun 23 2015 Petr Spacek <pspacek redhat com> - 8.0-1
 - update to latest upstream version
 - resolves: #1204110 Rebase bind-dyndb-ldap to latest upstream version
