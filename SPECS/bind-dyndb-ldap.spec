@@ -4,7 +4,7 @@
 
 Name:           bind-dyndb-ldap
 Version:        11.1
-Release:        13%{?dist}
+Release:        14%{?dist}
 Summary:        LDAP back-end plug-in for BIND
 
 Group:          System Environment/Libraries
@@ -15,6 +15,7 @@ Source1:        https://releases.pagure.org/%{name}/%{name}-%{VERSION}.tar.bz2.a
 Patch1:         0001-Coverity-fix-REVERSE_INULL-for-pevent-inst.patch
 Patch2:         0002-Add-empty-callback-for-getsize.patch
 Patch3:         0003-Support-for-BIND-9.11.3.patch
+Patch4:         bind-dyndb-ldap-template-attribute-defaults.patch
 
 BuildRequires:  bind-devel >= %{bind_version}, bind-lite-devel >= %{bind_version}, bind-pkcs11-devel >= %{bind_version}
 BuildRequires:  krb5-devel
@@ -37,6 +38,7 @@ off of your LDAP server.
 %patch1 -p1
 %patch2 -p1
 %patch3 -p1
+%patch4 -p1
  
 %build
 autoreconf -fiv
@@ -103,6 +105,10 @@ sed -i.bak -e "$SEDSCRIPT" /etc/named.conf
 
 
 %changelog
+* Fri Aug 16 2019 Alexander Bokovoy <abokovoy@redhat.com> - 11.1-14
+- Fix attribute templating in case of a missing default value
+- Resolves: rhbz#1741896
+
 * Mon Oct 15 2018 Petr Menšík <pemensik@redhat.com> - 11.1-13
 - Move setting of named selinux boolean to bind (#1639410)
 
