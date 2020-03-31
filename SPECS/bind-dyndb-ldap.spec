@@ -4,7 +4,7 @@
 
 Name:           bind-dyndb-ldap
 Version:        11.1
-Release:        6%{?dist}
+Release:        7%{?dist}
 Summary:        LDAP back-end plug-in for BIND
 
 Group:          System Environment/Libraries
@@ -12,14 +12,15 @@ License:        GPLv2+
 URL:            https://releases.pagure.org/bind-dyndb-ldap
 Source0:        https://releases.pagure.org/%{name}/%{name}-%{VERSION}.tar.bz2
 Source1:        https://releases.pagure.org/%{name}/%{name}-%{VERSION}.tar.bz2.asc
-Patch4:         bind-dyndb-ldap-pemensik-0002-Treat-passwords-like-ordinary-text-bind-does-not-sup.patch
-Patch5:         bind-dyndb-ldap-pemensik-0003-Replace-unsupported-autoreallocating-buffer-by-custo.patch
-Patch6:         bind-dyndb-ldap-tkrizek-0005-Setting-skip-unconfigured-values.patch
-Patch7:         bind-dyndb-ldap-tkrizek-0006-Coverity-fix-REVERSE_INULL-for-pevent-inst.patch
-Patch8:         bind-dyndb-ldap-pemensik-0007-Add-empty-callback-for-getsize.patch
-Patch9:         bind-dyndb-ldap-pemensik-0008-Support-for-BIND-9.11.3.patch
-Patch10:        bind-dyndb-ldap-pemensik-0009-Support-for-BIND-9.11.5.patch
-Patch11:        bind-dyndb-ldap-pemensik-0010-Use-correct-dn-value.patch
+Patch1:         bind-dyndb-ldap-pemensik-0002-Treat-passwords-like-ordinary-text-bind-does-not-sup.patch
+Patch2:         bind-dyndb-ldap-pemensik-0003-Replace-unsupported-autoreallocating-buffer-by-custo.patch
+Patch3:         bind-dyndb-ldap-tkrizek-0005-Setting-skip-unconfigured-values.patch
+Patch4:         bind-dyndb-ldap-tkrizek-0006-Coverity-fix-REVERSE_INULL-for-pevent-inst.patch
+Patch5:         bind-dyndb-ldap-pemensik-0007-Add-empty-callback-for-getsize.patch
+Patch6:         bind-dyndb-ldap-pemensik-0008-Support-for-BIND-9.11.3.patch
+Patch7:         bind-dyndb-ldap-pemensik-0009-Support-for-BIND-9.11.5.patch
+Patch8:         bind-dyndb-ldap-pemensik-0010-Use-correct-dn-value.patch
+Patch9:         bind-dyndb-ldap-template-attribute-defaults.patch
 
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -110,6 +111,10 @@ rm -rf %{buildroot}
 
 
 %changelog
+* Wed Sep 04 2019 Alexander Bokovoy <abokovoy@redhat.com> - 11.1-7
+- Fix attribute templating in case of a missing default value
+- Resolves: rhbz#1748904
+
 * Tue Feb 12 2019 Petr Menšík <pemensik@redhat.com> - 11.1-6
 - Bump BIND version and fix library dependecies
 - Rebuild for bind 9.11.3. Minor tweaks to compile.
