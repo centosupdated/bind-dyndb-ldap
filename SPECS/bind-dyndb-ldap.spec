@@ -1,10 +1,10 @@
 %define VERSION %{version}
 
-%define bind_version 32:9.11.4-14.P2
+%define bind_version 32:9.11.12-1
 
 Name:           bind-dyndb-ldap
-Version:        11.1
-Release:        14%{?dist}
+Version:        11.2
+Release:        3%{?dist}
 Summary:        LDAP back-end plug-in for BIND
 
 Group:          System Environment/Libraries
@@ -12,15 +12,11 @@ License:        GPLv2+
 URL:            https://releases.pagure.org/bind-dyndb-ldap
 Source0:        https://releases.pagure.org/%{name}/%{name}-%{VERSION}.tar.bz2
 Source1:        https://releases.pagure.org/%{name}/%{name}-%{VERSION}.tar.bz2.asc
-Patch1:         0001-Coverity-fix-REVERSE_INULL-for-pevent-inst.patch
-Patch2:         0002-Add-empty-callback-for-getsize.patch
-Patch3:         0003-Support-for-BIND-9.11.3.patch
-Patch4:         bind-dyndb-ldap-template-attribute-defaults.patch
+Patch1:         0001-bind-dyndb-ldap-11.2-servestale.patch
 
 BuildRequires:  bind-devel >= %{bind_version}, bind-lite-devel >= %{bind_version}, bind-pkcs11-devel >= %{bind_version}
 BuildRequires:  krb5-devel
 BuildRequires:  openldap-devel
-BuildRequires:  openssl-devel
 BuildRequires:  libuuid-devel
 BuildRequires:  automake, autoconf, libtool
 
@@ -35,11 +31,8 @@ off of your LDAP server.
 
 %prep
 %setup -q -n %{name}-%{VERSION}
-%patch1 -p1
-%patch2 -p1
-%patch3 -p1
-%patch4 -p1
- 
+%patch1 -p1 -b .servestale
+
 %build
 autoreconf -fiv
 %configure
@@ -105,6 +98,20 @@ sed -i.bak -e "$SEDSCRIPT" /etc/named.conf
 
 
 %changelog
+* Wed Nov 27 2019 Alexander Bokovoy <abokovoy@redhat.com> - 11.2-3
+- Rebuild against bind 9.11.13
+  Related: RHBZ#1762813
+
+* Mon Nov 18 2019 Thomas Woerner <twoerner@redhat.com> - 11.2-2
+- Add support for serve-stale, detected on build time
+  Patch by Petr Menšík <pemensik@redhat.com>
+  Related: RHBZ#1762813
+
+* Thu Nov 07 2019 Alexander Bokovoy <abokovoy@redhat.com> - 11.2-1
+- New upstream release
+- Support BIND9 9.11.11
+- Resolves: rhbz#1762813
+
 * Fri Aug 16 2019 Alexander Bokovoy <abokovoy@redhat.com> - 11.1-14
 - Fix attribute templating in case of a missing default value
 - Resolves: rhbz#1741896
