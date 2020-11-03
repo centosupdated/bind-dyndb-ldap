@@ -1,10 +1,10 @@
 %define VERSION %{version}
 
-%define bind_version 32:9.11.12-1
+%define bind_version 32:9.11.18-1
 
 Name:           bind-dyndb-ldap
-Version:        11.2
-Release:        3%{?dist}
+Version:        11.3
+Release:        1%{?dist}
 Summary:        LDAP back-end plug-in for BIND
 
 Group:          System Environment/Libraries
@@ -12,7 +12,6 @@ License:        GPLv2+
 URL:            https://releases.pagure.org/bind-dyndb-ldap
 Source0:        https://releases.pagure.org/%{name}/%{name}-%{VERSION}.tar.bz2
 Source1:        https://releases.pagure.org/%{name}/%{name}-%{VERSION}.tar.bz2.asc
-Patch1:         0001-bind-dyndb-ldap-11.2-servestale.patch
 
 BuildRequires:  bind-devel >= %{bind_version}, bind-lite-devel >= %{bind_version}, bind-pkcs11-devel >= %{bind_version}
 BuildRequires:  krb5-devel
@@ -31,7 +30,6 @@ off of your LDAP server.
 
 %prep
 %setup -q -n %{name}-%{VERSION}
-%patch1 -p1 -b .servestale
 
 %build
 autoreconf -fiv
@@ -98,6 +96,14 @@ sed -i.bak -e "$SEDSCRIPT" /etc/named.conf
 
 
 %changelog
+* Mon Jun 08 2020 Alexander Bokovoy <abokovoy@redhat.com> - 11.3-1
+- New upstream release
+- Resolves: rhbz#1845211
+
+* Mon May 11 2020 Alexander Bokovoy <abokovoy@redhat.com> - 11.2-4
+- Rebuild against bind 9.11.18
+  Resolves: rhbz#1834264
+
 * Wed Nov 27 2019 Alexander Bokovoy <abokovoy@redhat.com> - 11.2-3
 - Rebuild against bind 9.11.13
   Related: RHBZ#1762813
