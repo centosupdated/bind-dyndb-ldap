@@ -1,10 +1,17 @@
 %define VERSION %{version}
 
-%define bind_version 32:9.11.18-1
+%define bind_version 32:9.11.26-1
+
+%if 0%{?fedora} >= 31 || 0%{?rhel} >= 9
+    %global openssl_pkcs11_version 0.4.10-2
+    %global softhsm_version 2.6.0
+%else
+    %global with_bind_pkcs11 1
+%endif
 
 Name:           bind-dyndb-ldap
-Version:        11.3
-Release:        1%{?dist}
+Version:        11.6
+Release:        2%{?dist}
 Summary:        LDAP back-end plug-in for BIND
 
 Group:          System Environment/Libraries
@@ -19,8 +26,12 @@ BuildRequires:  openldap-devel
 BuildRequires:  libuuid-devel
 BuildRequires:  automake, autoconf, libtool
 
+%if %{with bind_pkcs11}
 Requires:       bind-pkcs11 >= %{bind_version}, bind-pkcs11-utils >= %{bind_version}
-
+%else
+Requires: softhsm >= %{softhsm_version}
+Requires: openssl-pkcs11 >= %{openssl_pkcs11_version}
+%endif
 
 %description
 This package provides an LDAP back-end plug-in for BIND. It features
@@ -96,6 +107,14 @@ sed -i.bak -e "$SEDSCRIPT" /etc/named.conf
 
 
 %changelog
+* Thu Jan 07 2021 Rob Crittenden <rcritten@redhat.com> - 11.6-2
+- Rebuild against bind 9.11.26
+- Resolves: rhbz#1904612
+
+* Mon Nov 23 2020 Alexander Bokovoy <abokovoy@redhat.com> - 11.6-1
+- New upstream release
+- Resolves: rhbz#1891735
+
 * Mon Jun 08 2020 Alexander Bokovoy <abokovoy@redhat.com> - 11.3-1
 - New upstream release
 - Resolves: rhbz#1845211
