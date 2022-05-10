@@ -11,7 +11,7 @@
 
 Name:           bind-dyndb-ldap
 Version:        11.6
-Release:        2%{?dist}
+Release:        3%{?dist}
 Summary:        LDAP back-end plug-in for BIND
 
 Group:          System Environment/Libraries
@@ -107,6 +107,10 @@ sed -i.bak -e "$SEDSCRIPT" /etc/named.conf
 
 
 %changelog
+* Wed Dec 22 2021 Alexander Bokovoy <abokovoy@redhat.com> - 11.6-3
+- Rebuild against bind 9.11.36
+- Resolves: rhbz#2022762
+
 * Thu Jan 07 2021 Rob Crittenden <rcritten@redhat.com> - 11.6-2
 - Rebuild against bind 9.11.26
 - Resolves: rhbz#1904612
