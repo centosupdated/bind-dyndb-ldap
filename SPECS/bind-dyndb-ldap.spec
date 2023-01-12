@@ -114,9 +114,9 @@ sed -i.bak -e "$SEDSCRIPT" /etc/named.conf
 
 
 %changelog
-* Fri Oct 7 2022 Rafael Jeffman <rjeffman@redhat.com> - 11.6-4
+* Thu Oct 13 2022 Rafael Jeffman <rjeffman@redhat.com> - 11.6-4
 - Modify empty zone conflicts under exclusive mode
-  Resolves: rhbz#2133036
+  Resolves: rhbz#2133035
 
 * Wed Dec 22 2021 Alexander Bokovoy <abokovoy@redhat.com> - 11.6-3
 - Rebuild against bind 9.11.36
