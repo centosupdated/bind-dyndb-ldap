@@ -4,7 +4,7 @@
 
 Name:           bind-dyndb-ldap
 Version:        11.1
-Release:        7%{?dist}
+Release:        7%{?dist}.1
 Summary:        LDAP back-end plug-in for BIND
 
 Group:          System Environment/Libraries
@@ -21,6 +21,7 @@ Patch6:         bind-dyndb-ldap-pemensik-0008-Support-for-BIND-9.11.3.patch
 Patch7:         bind-dyndb-ldap-pemensik-0009-Support-for-BIND-9.11.5.patch
 Patch8:         bind-dyndb-ldap-pemensik-0010-Use-correct-dn-value.patch
 Patch9:         bind-dyndb-ldap-template-attribute-defaults.patch
+Patch10:        bind-dyndb-ldap-11.9-bind-CVE-2023-50387.patch
 
 BuildRoot:      %{_tmppath}/%{name}-%{version}-%{release}-root-%(%{__id_u} -n)
 
@@ -111,6 +112,9 @@ rm -rf %{buildroot}
 
 
 %changelog
+* Wed May 22 2024 Stepan Broz <sbroz@redhat.com> - 11.1-7.1
+- Rebuild required for BIND changes for KeyTrap change (CVE-2023-50387)
+
 * Wed Sep 04 2019 Alexander Bokovoy <abokovoy@redhat.com> - 11.1-7
 - Fix attribute templating in case of a missing default value
 - Resolves: rhbz#1748904
